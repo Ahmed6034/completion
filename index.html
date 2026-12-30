@@ -299,16 +299,17 @@ tbody tr:last-child td{border-bottom:0}
         var net = nets ? (nets[j-1] === undefined ? L0 - mu : nets[j-1]) : L0 - mu;
         top = top - net;
         rih += net;
-        lines.push({jt:"", desc:row.label, len:L0, net:net, top:top, rih:rih, od:row.od, idia:row.idia, note:row.note});
+        lines.push({jt:"", numbered:(mu > 0), desc:row.label, len:L0, net:net, top:top, rih:rih, od:row.od, idia:row.idia, note:row.note});
       }
     }
-    /* number the joints that came from a multi-joint row, bottom first */
+    /* Number every joint that takes a make-up, continuously from the bottom. His sheet numbers
+       the tubing joints 1..N straight through and leaves the accessories blank, so the test is
+       whether the row carries a make-up loss, not how many joints the row has. */
     var n = 0;
     for(var q = lines.length - 1; q >= 0; q--){
       var L = lines[q];
       if(L.len === null) continue;
-      var src = body.filter(function(b){ return b.label === L.desc; })[0];
-      if(src && src.qty > 1){ L.jt = ++n; }
+      if(L.numbered) L.jt = ++n;
     }
     return lines;
   }
