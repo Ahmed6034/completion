@@ -293,7 +293,7 @@ tbody tr:last-child td{border-bottom:0}
       var row = body[k];
       var qty = row.qty, total = row.len, mu = row.mu;
       var lens = (row.it && row.it.lens && row.it.lens.length) ? row.it.lens : null;
-      for(var j = qty; j >= 1; j--){
+      for(var j = 1; j <= qty; j++){   /* bottom joint of the row first, as his sheet lists them */
         var L0 = lens ? (lens[j-1] === undefined ? total / qty : lens[j-1]) : (qty > 0 ? total / qty : total);
         var nets = (row.it && row.it.nets && row.it.nets.length) ? row.it.nets : null;
         var net = nets ? (nets[j-1] === undefined ? L0 - mu : nets[j-1]) : L0 - mu;
