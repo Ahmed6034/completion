@@ -374,6 +374,46 @@ tbody tr:last-child td{border-bottom:0}
   }
 
   /* ---------- render: schematic + tally ---------- */
+
+  /* A schematic column that reads like a completion drawing rather than a colour block:
+     every row shares one bore axis, the walls are scaled by that row's outside diameter,
+     and the shape says what the item is (pipe, packer, hanger, shoe, nipple, crossover). */
+  function glyph(x, h, maxOD){
+    var cx = 30, od = (x.od === null || x.od === undefined) ? null : Number(x.od);
+    var ratio = (od && maxOD) ? Math.max(0.28, Math.min(1, od / maxOD)) : 0.55;
+    var hw = 6 + ratio * 12;                     /* half width of the drawn body */
+    var t = Math.max(2, h - 2);
+    var y0 = 1;
+    var label = String(x.label || "");
+    var g = "";
+    /* bore axis, the same x on every row so the column reads as one string */
+    g += '<line x1="' + cx + '" y1="' + y0 + '" x2="' + cx + '" y2="' + (y0 + t) + '" stroke="#cbd5e1" stroke-width="1"/>';
+    if(/slack|sow|slack of weight/i.test(label)){
+      g += '<line x1="' + cx + '" y1="' + y0 + '" x2="' + cx + '" y2="' + (y0 + t) + '" stroke="#b45309" stroke-width="2" stroke-dasharray="4 3"/>';
+      return g;
+    }
+    var body = '<rect x="' + (cx - hw) + '" y="' + y0 + '" width="' + (hw * 2) + '" height="' + t + '" fill="#e2e8f0" fill-opacity=".55" stroke="#475569" stroke-width="1"/>';
+    if(/packer/i.test(label)){
+      body = '<rect x="' + (cx - hw - 2) + '" y="' + y0 + '" width="' + ((hw + 2) * 2) + '" height="' + t + '" fill="#b45309" fill-opacity=".55" stroke="#7c2d12" stroke-width="1.2"/>';
+      for(var yy = y0 + 3; yy < y0 + t; yy += 5){
+        body += '<line x1="' + (cx - hw - 2) + '" y1="' + yy + '" x2="' + (cx + hw + 2) + '" y2="' + yy + '" stroke="#7c2d12" stroke-width=".8" stroke-opacity=".7"/>';
+      }
+    } else if(/hanger/i.test(label)){
+      body = '<rect x="' + (cx - hw) + '" y="' + (y0 + t * 0.35) + '" width="' + (hw * 2) + '" height="' + (t * 0.65) + '" fill="#e2e8f0" fill-opacity=".6" stroke="#475569" stroke-width="1"/>' +
+             '<rect x="' + (cx - hw - 4) + '" y="' + y0 + '" width="' + ((hw + 4) * 2) + '" height="' + (t * 0.35) + '" fill="#0f766e" fill-opacity=".55" stroke="#115e59" stroke-width="1"/>';
+    } else if(/shoe/i.test(label)){
+      body = '<rect x="' + (cx - hw) + '" y="' + y0 + '" width="' + (hw * 2) + '" height="' + (t * 0.55) + '" fill="#e2e8f0" fill-opacity=".6" stroke="#475569" stroke-width="1"/>' +
+             '<path d="M' + (cx - hw) + ' ' + (y0 + t * 0.55) + ' L' + (cx + hw) + ' ' + (y0 + t * 0.55) + ' L' + cx + ' ' + (y0 + t) + ' Z" fill="#475569" fill-opacity=".75" stroke="#334155" stroke-width="1"/>';
+    } else if(/nipple/i.test(label)){
+      body = '<rect x="' + (cx - hw) + '" y="' + y0 + '" width="' + (hw * 2) + '" height="' + t + '" fill="#e2e8f0" fill-opacity=".45" stroke="#475569" stroke-width="1"/>' +
+             '<rect x="' + (cx - hw + 3) + '" y="' + (y0 + t * 0.3) + '" width="' + ((hw - 3) * 2) + '" height="' + (t * 0.4) + '" fill="#0891b2" fill-opacity=".6" stroke="#0e7490" stroke-width="1"/>';
+    } else if(/cross|x-?over|\bxo\b/i.test(label)){
+      body = '<rect x="' + (cx - hw) + '" y="' + y0 + '" width="' + (hw * 2) + '" height="' + (t * 0.45) + '" fill="#c2410c" fill-opacity=".45" stroke="#9a3412" stroke-width="1"/>' +
+             '<rect x="' + (cx - hw * 0.72) + '" y="' + (y0 + t * 0.45) + '" width="' + (hw * 1.44) + '" height="' + (t * 0.55) + '" fill="#c2410c" fill-opacity=".45" stroke="#9a3412" stroke-width="1"/>';
+    }
+    return g + body;
+  }
+
   function renderDraw(){
     var r = rows();
     var bottom = endOfString();
@@ -388,14 +428,13 @@ tbody tr:last-child td{border-bottom:0}
     var svgH = Math.max(H, 40);
     var s = '<div class="tblwrap"><table><thead><tr><th style="width:64px">Schematic</th><th>ASSY.</th><th>Description</th><th>P/N</th><th>S/N</th><th class="n">Qty</th><th class="n">OD</th><th class="n">ID</th><th class="n">Length net</th><th class="n">Gross</th><th class="n">Top MD</th></tr></thead><tbody>';
     var y = 0;
+    var maxOD = 0;
+    r.forEach(function(x){ if(x.od !== null && x.od !== undefined) maxOD = Math.max(maxOD, Number(x.od)); });
     r.forEach(function(x, i){
       var h = hs[i];
-      var isC = /csg|liner|casing|لاينر|كاسنج/i.test(x.label);
-      var fill = x.kind === "orkb" ? "#cbd5e1" : (isC ? "#94a3b8" : (/tubing|joint|تيوب/i.test(x.label) ? "#0f766e" : "#b45309"));
       s += '<tr><td style="padding:0">' +
-        '<svg width="60" height="' + h + '" style="display:block">' +
-        '<rect x="14" y="1" width="30" height="' + Math.max(h-2,4) + '" rx="2" fill="' + fill + '" fill-opacity="' + (isC ? ".55" : ".9") + '"/>' +
-        '<line x1="44" y1="1" x2="56" y2="1" stroke="#94a3b8"/></svg></td>' +
+        '<svg width="60" height="' + h + '" style="display:block">' + glyph(x, h, maxOD) +
+        '<line x1="46" y1="1" x2="56" y2="1" stroke="#94a3b8"/></svg></td>' +
         '<td>' + esc(x.kind === "orkb" ? "ORKB" : (x.it.assy || "")) + '</td>' +
         '<td>' + esc(x.kind === "orkb" ? "ORKB to wellhead" : x.label) + '</td>' +
         '<td>' + esc(x.kind === "orkb" ? "" : x.it.pn) + '</td>' +
