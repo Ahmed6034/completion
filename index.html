@@ -717,6 +717,7 @@ tbody tr:last-child td{border-bottom:0}
         var ed = cellAt(S, er, 4);
         if(!ed) continue;
         if(/^end of string/i.test(String(ed).trim())) break;
+        if(/^orkb\b/i.test(String(ed).trim())) continue;   /* the rig floor row is not equipment */
         var rec = {assy:String(cellAt(S, er, 3) || "").replace(/\s+/g, " ").trim(),
                    desc:String(ed).replace(/\s+/g, " ").trim(),
                    pn:String(cellAt(S, er, 11) || "").trim(),
