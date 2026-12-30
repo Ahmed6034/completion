@@ -225,7 +225,8 @@ tbody tr:last-child td{border-bottom:0}
         pn:it.pn||"", sn:it.sn||"", qty:it.qty==null?1:Number(it.qty), od:it.od==null?null:Number(it.od),
         idia:it.idia==null?null:Number(it.idia), len:it.len==null?null:Number(it.len),
         mu:it.mu==null?null:Number(it.mu), note:it.note||"",
-        lens:(it.lens && it.lens.length ? it.lens.map(Number) : null)}; });
+        lens:(it.lens && it.lens.length ? it.lens.map(Number) : null),
+        nets:(it.nets && it.nets.length ? it.nets.map(Number) : null)}; });
     }catch(e){}
   }
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){ toast("مش قادر أحفظ"); } }
@@ -247,7 +248,8 @@ tbody tr:last-child td{border-bottom:0}
       var qty = (it.qty === null || it.qty === undefined || it.qty < 1) ? 1 : Math.round(it.qty);
       var len = it.len === null ? 0 : it.len;
       var mu = it.mu === null ? 0 : it.mu;
-      var net = (it.lens && it.lens.length ? it.lens.reduce(function(a,b){ return a + b; },0) : len) - qty * mu;
+      var net = (it.nets && it.nets.length) ? it.nets.reduce(function(a,b){ return a + b; },0)
+              : ((it.lens && it.lens.length ? it.lens.reduce(function(a,b){ return a + b; },0) : len) - qty * mu);
       out.push({kind:"item", i:i, it:it, label:it.desc || it.assy || ("قطعة " + (i+1)), len:len, qty:qty, mu:mu,
                 net:net, top:top, bottom:top + net, od:it.od, idia:it.idia, note:it.note||""});
       top += net;
@@ -271,7 +273,8 @@ tbody tr:last-child td{border-bottom:0}
       var lens = (row.it && row.it.lens && row.it.lens.length) ? row.it.lens : null;
       for(var j = qty; j >= 1; j--){
         var L0 = lens ? (lens[j-1] === undefined ? total / qty : lens[j-1]) : (qty > 0 ? total / qty : total);
-        var net = L0 - mu;
+        var nets = (row.it && row.it.nets && row.it.nets.length) ? row.it.nets : null;
+        var net = nets ? (nets[j-1] === undefined ? L0 - mu : nets[j-1]) : L0 - mu;
         top = top - net;
         rih += net;
         lines.push({jt:"", desc:row.label, len:L0, net:net, top:top, rih:rih, od:row.od, idia:row.idia, note:row.note});
@@ -702,17 +705,24 @@ tbody tr:last-child td{border-bottom:0}
 
     /* group consecutive equal descriptions into one equipment row, keeping every joint length */
     var groups = [];
+    function key(d){ return String(d).replace(/['']{2}\s+/g, "''").replace(/\s+/g, " ").trim().toUpperCase(); }
     jtRows.forEach(function(x){
-      var last = groups[groups.length - 1];
-      if(last && last.desc === x.desc){ last.lens.push(x.len); last.od = last.od || x.od; last.idia = last.idia || x.idia; }
-      else groups.push({desc:x.desc, lens:[x.len], od:x.od, idia:x.idia, note:x.note});
+      var last = groups[groups.length - 1], k = key(x.desc);
+      if(last && last.key === k){
+        last.lens.push(x.len); last.nets.push(x.net === null ? x.len : x.net);
+        last.od = last.od || x.od; last.idia = last.idia || x.idia;
+      } else {
+        groups.push({key:k, desc:x.desc, lens:[x.len], nets:[x.net === null ? x.len : x.net], od:x.od, idia:x.idia, note:x.note});
+      }
     });
     /* the list runs bottom-up; the schematic runs top-down */
     state.items = groups.reverse().map(function(g){
       var gross = g.lens.reduce(function(a,b){ return a + b; }, 0);
-      var muPer = state.head.mu === null ? 0 : state.head.mu;
+      var netSum = g.nets.reduce(function(a,b){ return a + b; }, 0);
+      var per = g.lens.length ? Math.round(((gross - netSum) / g.lens.length) * 1e6) / 1e6 : 0;
+      if(!isFinite(per) || per < 0) per = 0;
       return {id:uid(), assy:"", desc:g.desc, pn:"", sn:"", qty:g.lens.length, od:g.od, idia:g.idia,
-              len:gross, mu:(g.lens.length > 1 ? muPer : 0), note:g.note, lens:(g.lens.length > 1 ? g.lens : null)};
+              len:gross, mu:per, note:g.note, lens:g.lens, nets:g.nets};
     });
     got.items = state.items.length;
     save(); render();
