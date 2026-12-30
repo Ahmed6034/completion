@@ -77,8 +77,18 @@ tbody tr:last-child td{border-bottom:0}
 .toast.on{opacity:1}
 .tallyband{font-size:11px;color:var(--muted);margin-bottom:6px}
 /* print: A4 landscape, header block, tubulars, schematic + equipment table, then the tally */
+.printonly{display:none}
+.ph-title{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--accent);padding-bottom:4px;margin-bottom:6px}
+.ph-title span{font-size:11px;color:var(--muted)}
+.ph-title b{font-size:15px}
+.ph-grid{width:100%;border-collapse:collapse;margin-bottom:6px}
+.ph-grid th,.ph-grid td{border:1px solid var(--line);padding:3px 5px;font-size:10.5px;text-align:right}
+.ph-grid th{background:#f7faf9;color:var(--muted);font-weight:600;white-space:nowrap;width:12%}
 @media print{
   body{background:#fff;padding:0;font-size:10px}
+  .printonly{display:block!important}
+  .ph-title span{font-size:9px}
+  .ph-grid th,.ph-grid td{font-size:8.5px;padding:2px 4px}
   header,nav,.noprint,.toast{display:none!important}
   main{max-width:none;padding:0}
   .card{box-shadow:none;border:0;padding:0;margin:0 0 6px;break-inside:auto}
@@ -160,6 +170,17 @@ tbody tr:last-child td{border-bottom:0}
 
   <!-- ============ SCHEMATIC ============ -->
   <section id="v-draw" hidden>
+    <div class="card printonly" id="printHead">
+      <div class="ph-title"><span>Completions and Well Interventions</span><b>Completion Schematic</b></div>
+      <table class="ph-grid"><tbody>
+        <tr><th>Customer</th><td id="ph-customer"></td><th>Baker Rep.</th><td id="ph-bakerRep"></td><th>Field / Well No.</th><td id="ph-well"></td></tr>
+        <tr><th>Customer Rep.</th><td id="ph-custRep"></td><th>Sales Order</th><td id="ph-salesOrder"></td><th>Rig Name</th><td id="ph-rig"></td></tr>
+        <tr><th>Completion Type</th><td id="ph-compType"></td><th>Job Number</th><td id="ph-jobNo"></td><th>Date</th><td id="ph-date"></td></tr>
+        <tr><th>Schematic</th><td id="ph-status"></td><th>ORKB (m)</th><td id="ph-orkb"></td><th>RKB (m)</th><td id="ph-rkb"></td></tr>
+      </tbody></table>
+      <h3>Tubulars Data</h3>
+      <div id="printTubs"></div>
+    </div>
     <div class="card">
       <div class="sum">
         <div><b id="sBottom">—</b><span>End of string (m)</span></div>
@@ -172,7 +193,7 @@ tbody tr:last-child td{border-bottom:0}
       </div>
       <div id="schWrap"></div>
     </div>
-    <div class="card">
+    <div class="card pgbreak">
       <h2>Running List — من تحت لفوق</h2>
       <div class="tallyband" id="tallyBand"></div>
       <div class="tblwrap"><div id="tally"></div></div>
@@ -389,6 +410,32 @@ tbody tr:last-child td{border-bottom:0}
     s += '<tr><td></td><td colspan="9"><b>End of string</b></td><td class="n"><b>' + fmt(bottom) + '</b></td></tr>';
     s += '</tbody></table></div>';
     document.getElementById("schWrap").innerHTML = s;
+
+    /* the printed page carries the job header and the tubulars, which live on the other tab */
+    var H1 = state.head;
+    [["ph-customer","customer"],["ph-custRep","custRep"],["ph-bakerRep","bakerRep"],["ph-well","well"],
+     ["ph-salesOrder","salesOrder"],["ph-jobNo","jobNo"],["ph-rig","rig"],["ph-compType","compType"],
+     ["ph-date","date"],["ph-status","status"]].forEach(function(pair){
+      var el = document.getElementById(pair[0]);
+      if(el) el.textContent = H1[pair[1]] || "";
+    });
+    var o1 = document.getElementById("ph-orkb"), r1 = document.getElementById("ph-rkb");
+    if(o1) o1.textContent = fmt(H1.orkb);
+    if(r1) r1.textContent = fmt(H1.rkb);
+    var pt = document.getElementById("printTubs");
+    if(pt){
+      if(!state.tubs.length){ pt.innerHTML = ""; }
+      else {
+        var th2 = '<table><thead><tr><th>#</th><th>Description</th><th class="n">Drift (in)</th><th>Size</th><th class="n">Weight</th>' +
+                  '<th>Grade</th><th>Thread</th><th class="n">ID (in)</th><th>Interval</th></tr></thead><tbody>';
+        state.tubs.forEach(function(t, i){
+          th2 += '<tr><td>' + (i+1) + '</td><td>' + esc(t.desc) + '</td><td class="n">' + fmt(t.drift, 3) + '</td><td>' + esc(t.size) +
+                 '</td><td class="n">' + fmt(t.weight, 1) + '</td><td>' + esc(t.grade) + '</td><td>' + esc(t.thread) +
+                 '</td><td class="n">' + fmt(t.idia, 3) + '</td><td>' + esc(t.interval) + '</td></tr>';
+        });
+        pt.innerHTML = th2 + '</tbody></table>';
+      }
+    }
 
     /* running list */
     var L = joints();
