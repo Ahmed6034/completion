@@ -306,7 +306,7 @@ tbody tr:last-child td{border-bottom:0}
        the tubing joints 1..N straight through and leaves the accessories blank, so the test is
        whether the row carries a make-up loss, not how many joints the row has. */
     var n = 0;
-    for(var q = lines.length - 1; q >= 0; q--){
+    for(var q = 0; q < lines.length; q++){
       var L = lines[q];
       if(L.len === null) continue;
       if(L.numbered) L.jt = ++n;
