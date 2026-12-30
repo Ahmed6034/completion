@@ -752,6 +752,20 @@ tbody tr:last-child td{border-bottom:0}
               qty:g.lens.length, od:(g.od || m.od || null), idia:(g.idia || m.idia || null),
               len:gross, mu:per, note:g.note, lens:g.lens, nets:g.nets};
     });
+    /* the equipment table and the grouped running list are the same rows in the same
+       top-down order, but their descriptions are worded differently, so line them up by
+       position when the counts agree and take ASSY, P/N and S/N from the equipment table. */
+    if(eqRows.length && eqRows.length === state.items.length){
+      state.items.forEach(function(it, i){
+        var r = eqRows[i];
+        it.assy = it.assy || r.assy;
+        it.pn = it.pn || r.pn;
+        it.sn = it.sn || r.sn;
+        if(it.od === null || it.od === undefined) it.od = r.od;
+        if(it.idia === null || it.idia === undefined) it.idia = r.idia;
+      });
+      got.matched = eqRows.length;
+    }
     if(!state.items.length && eqRows.length){
       state.items = eqRows.map(function(r){
         var qty = (r.qty && r.qty > 0) ? Math.round(r.qty) : 1;
