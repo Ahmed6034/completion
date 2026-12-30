@@ -703,6 +703,32 @@ tbody tr:last-child td{border-bottom:0}
       got.joints = jtRows.length;
     }
 
+    /* the equipment table on the schematic sheet carries the ASSY, P/N and S/N that the
+       running list does not. Read it and match by description, so an imported job keeps the
+       part numbers he already typed in his own sheet. */
+    var eqMap = {}, eqRows = [];
+    var hdr = null;
+    for(var hr = 1; hr < 40; hr++){
+      var c3 = cellAt(S, hr, 3), d4 = cellAt(S, hr, 4);
+      if(String(c3 || "").toUpperCase().indexOf("ASSY") >= 0 && String(d4 || "").toLowerCase().indexOf("description") >= 0){ hdr = hr; break; }
+    }
+    if(hdr){
+      for(var er = hdr + 1; er < hdr + 250; er++){
+        var ed = cellAt(S, er, 4);
+        if(!ed) continue;
+        if(/^end of string/i.test(String(ed).trim())) break;
+        var rec = {assy:String(cellAt(S, er, 3) || "").replace(/\s+/g, " ").trim(),
+                   desc:String(ed).replace(/\s+/g, " ").trim(),
+                   pn:String(cellAt(S, er, 11) || "").trim(),
+                   sn:String(cellAt(S, er, 13) || "").trim(),
+                   qty:num(cellAt(S, er, 14)), od:num(cellAt(S, er, 16)), idia:num(cellAt(S, er, 17)),
+                   len:num(cellAt(S, er, 18))};
+        eqRows.push(rec);
+        var rk = key(rec.desc);
+        if(!eqMap[rk]) eqMap[rk] = rec;
+      }
+    }
+
     /* group consecutive equal descriptions into one equipment row, keeping every joint length */
     var groups = [];
     function key(d){ return String(d).replace(/['']{2}\s+/g, "''").replace(/\s+/g, " ").trim().toUpperCase(); }
@@ -721,9 +747,18 @@ tbody tr:last-child td{border-bottom:0}
       var netSum = g.nets.reduce(function(a,b){ return a + b; }, 0);
       var per = g.lens.length ? Math.round(((gross - netSum) / g.lens.length) * 1e6) / 1e6 : 0;
       if(!isFinite(per) || per < 0) per = 0;
-      return {id:uid(), assy:"", desc:g.desc, pn:"", sn:"", qty:g.lens.length, od:g.od, idia:g.idia,
+      var m = eqMap[key(g.desc)] || {};
+      return {id:uid(), assy:(m.assy || ""), desc:g.desc, pn:(m.pn || ""), sn:(m.sn || ""),
+              qty:g.lens.length, od:(g.od || m.od || null), idia:(g.idia || m.idia || null),
               len:gross, mu:per, note:g.note, lens:g.lens, nets:g.nets};
     });
+    if(!state.items.length && eqRows.length){
+      state.items = eqRows.map(function(r){
+        var qty = (r.qty && r.qty > 0) ? Math.round(r.qty) : 1;
+        return {id:uid(), assy:r.assy, desc:r.desc, pn:r.pn, sn:r.sn, qty:qty, od:r.od, idia:r.idia,
+                len:(r.len || 0), mu:(qty > 1 && state.head.mu !== null ? state.head.mu : 0), note:"", lens:null, nets:null};
+      });
+    }
     got.items = state.items.length;
     save(); render();
     return got;
