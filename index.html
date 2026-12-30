@@ -9,558 +9,536 @@
 <meta name="apple-mobile-web-app-title" content="السترلنج">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>السترلنج والتالي</title>
+<title>Completion Schematic &amp; Running Tally</title>
 <style>
 :root{
   --bg:#eef3f1;--panel:#fff;--ink:#10201d;--muted:#6b8079;--line:#e4ece9;
   --accent:#0f766e;--accent-2:#115e59;--soft:#e7f4f1;--warn:#b54708;--warn-soft:#fef3e6;
-  --danger:#b42318;--danger-soft:#fdecea;--radius:16px;
+  --danger:#b42318;--danger-soft:#fdecea;--radius:14px;
   --shadow:0 1px 2px rgba(16,24,40,.05),0 2px 10px rgba(16,24,40,.05);
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
-  padding-bottom:calc(76px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
-header{position:sticky;top:0;z-index:20;background:rgba(238,243,241,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.hbar{display:flex;align-items:center;gap:10px;padding:12px 16px}
-.brand{font-weight:700;font-size:19px;letter-spacing:-.01em}
-.brand small{display:block;font-weight:500;font-size:11.5px;color:var(--muted);letter-spacing:.02em}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  padding-bottom:calc(74px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:20;background:rgba(238,243,241,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hbar{display:flex;align-items:center;gap:10px;padding:11px 14px}
+.brand{font-weight:700;font-size:17px;letter-spacing:-.01em}
+.brand small{display:block;font-weight:500;font-size:11px;color:var(--muted)}
 .spacer{flex:1}
 .pill{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 10px;font-size:11.5px;color:var(--muted);white-space:nowrap}
-.pill.warn{background:var(--warn-soft);border-color:#f2d4b3;color:var(--warn);font-weight:600}
-main{padding:14px 16px 24px;max-width:1100px;margin:0 auto}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;background:#fff;border-top:1px solid var(--line);
-  padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:var(--muted);font:inherit;font-size:11px;padding:4px 0;cursor:pointer}
+main{padding:12px 12px 24px;max-width:1200px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:var(--muted);font:inherit;font-size:10.5px;padding:4px 0;cursor:pointer}
 nav button.on{color:var(--accent);font-weight:600}
-nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
-h2{font-size:15px;margin:0 0 10px;letter-spacing:-.01em}
-h3{font-size:12px;margin:14px 0 6px;color:var(--muted);letter-spacing:.03em}
-.grid{display:grid;gap:10px}
+nav svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;margin-bottom:10px}
+h2{font-size:14px;margin:0 0 9px}
+h3{font-size:11px;margin:12px 0 5px;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.grid{display:grid;gap:8px}
 .g2{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
-label.fl{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin:0 0 4px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(96px,1fr))}
+label.fl{display:block;font-size:11px;font-weight:600;color:var(--muted);margin:0 0 3px}
 input,select,textarea,button{font:inherit;color:var(--ink)}
-input,select,textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;-webkit-appearance:none;appearance:none}
+input,select,textarea{width:100%;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;-webkit-appearance:none;appearance:none}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--soft);border-color:var(--accent)}
-textarea{min-height:90px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;direction:ltr;text-align:left}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--accent);color:#fff;border:0;border-radius:12px;padding:11px 16px;font-weight:600;cursor:pointer}
+textarea{min-height:88px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;direction:ltr;text-align:left}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--accent);color:#fff;border:0;border-radius:11px;padding:10px 14px;font-weight:600;cursor:pointer}
 .btn:active{background:var(--accent-2)}
 .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
 .btn.danger{background:var(--danger-soft);color:var(--danger);border:1px solid #f5c2bd}
-.btn.sm{padding:7px 11px;font-size:13px;border-radius:10px}
-.row{display:flex;gap:8px;flex-wrap:wrap}
-.hint{font-size:12px;color:var(--muted);margin:6px 0 0}
-.hint.warn{color:var(--warn);background:var(--warn-soft);border:1px solid #f2d4b3;border-radius:10px;padding:8px 10px}
-.item{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px;background:#fff}
-.item .top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.item .nm{font-weight:600;font-size:14px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chip{font-size:11px;background:var(--soft);color:var(--accent-2);border-radius:99px;padding:3px 8px;white-space:nowrap}
-.idx{width:22px;height:22px;border-radius:99px;background:var(--soft);color:var(--accent-2);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
-.item .f{display:grid;grid-template-columns:1.4fr .9fr .9fr 1fr;gap:6px}
-.item .f input{padding:8px 9px;font-size:14px;border-radius:10px}
-.item .f label{font-size:10.5px;color:var(--muted);display:block;margin-bottom:2px}
-.item .acts{display:flex;gap:6px;margin-top:8px}
-.iconbtn{background:#fff;border:1px solid var(--line);border-radius:10px;width:34px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px;color:var(--muted)}
+.btn.sm{padding:7px 10px;font-size:12.5px;border-radius:9px}
+.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.hint{font-size:11.5px;color:var(--muted);margin:6px 0 0}
+.hint.warn{color:var(--warn);background:var(--warn-soft);border:1px solid #f2d4b3;border-radius:9px;padding:7px 9px}
+.item{border:1px solid var(--line);border-radius:12px;padding:9px;margin-bottom:7px;background:#fff}
+.item .top{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.item .nm{font-weight:600;font-size:13px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip{font-size:10.5px;background:var(--soft);color:var(--accent-2);border-radius:99px;padding:2px 7px;white-space:nowrap}
+.idx{width:21px;height:21px;border-radius:99px;background:var(--soft);color:var(--accent-2);font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.item .f{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.item .f label{font-size:10px;color:var(--muted);display:block;margin-bottom:1px}
+.item .f input,.item .f select{padding:7px 8px;font-size:13px;border-radius:9px}
+.item .acts{display:flex;gap:5px;margin-top:7px}
+.iconbtn{background:#fff;border:1px solid var(--line);border-radius:9px;width:32px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:var(--muted)}
 .iconbtn:active{background:var(--soft)}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
-th{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th{font-size:10.5px;color:var(--muted);font-weight:600;white-space:nowrap;background:#f7faf9;position:sticky;top:0}
 td.n,th.n{font-variant-numeric:tabular-nums;white-space:nowrap}
 tbody tr:last-child td{border-bottom:0}
-.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.sum div{background:var(--soft);border-radius:12px;padding:8px 10px}
-.sum b{display:block;font-size:16px;letter-spacing:-.01em}
-.sum span{font-size:11px;color:var(--muted)}
-#svgWrap{overflow:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px}
-svg{display:block;margin:0 auto}
-.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.legend span{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px}
-.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
-.empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:14px}
-.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));background:#10201d;color:#fff;padding:9px 14px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+.tblwrap{overflow:auto;max-height:62vh;border:1px solid var(--line);border-radius:12px}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:9px}
+.sum div{background:var(--soft);border-radius:11px;padding:7px 9px}
+.sum b{display:block;font-size:15px;letter-spacing:-.01em}
+.sum span{font-size:10.5px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:22px 8px;font-size:13px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:#10201d;color:#fff;padding:8px 13px;border-radius:99px;font-size:12.5px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
 .toast.on{opacity:1}
+.tallyband{font-size:11px;color:var(--muted);margin-bottom:6px}
+/* print: A4 landscape, header block, tubulars, schematic + equipment table, then the tally */
 @media print{
-  body{background:#fff;padding:0}
-  header,nav,.noprint{display:none!important}
+  body{background:#fff;padding:0;font-size:10px}
+  header,nav,.noprint,.toast{display:none!important}
   main{max-width:none;padding:0}
-  .card{box-shadow:none;border:0;padding:0;margin:0 0 10px}
-  #svgWrap{border:0;overflow:visible}
-  table{font-size:11px}
-  th,td{padding:4px 5px}
-  @page{size:A4;margin:12mm}
+  .card{box-shadow:none;border:0;padding:0;margin:0 0 6px;break-inside:auto}
+  .tblwrap{max-height:none;overflow:visible;border:0}
+  table{font-size:8.5px}
+  th,td{padding:2px 3px}
+  th{position:static;background:#eef3f1}
+  .pgbreak{break-before:page}
+  @page{size:A4 landscape;margin:8mm}
 }
 </style>
 </head>
 <body>
 <header>
   <div class="hbar">
-    <div class="brand">السترلنج<small>schematic &amp; running tally</small></div>
+    <div class="brand">Completion Schematic<small>schematic &amp; running tally</small></div>
     <div class="spacer"></div>
-    <span class="pill" id="pillCount">0 قطعة</span>
+    <span class="pill" id="pillCount">0</span>
   </div>
 </header>
 
 <main>
-  <section id="view-string">
+  <!-- ============ HEADER DATA ============ -->
+  <section id="v-head">
     <div class="card">
-      <h2>بيانات السترلنج</h2>
+      <h2>بيانات الجوب</h2>
       <div class="grid g2">
-        <div>
-          <label class="fl" for="f-job">اسم/رقم الجوب</label>
-          <input id="f-job" placeholder="مثال: جوب ١٢٣ — بئر فلان">
-        </div>
-        <div>
-          <label class="fl" for="f-base">قاع السترلنج (depth, m)</label>
-          <input id="f-base" type="number" inputmode="decimal" step="0.01" placeholder="0.00">
-        </div>
+        <div><label class="fl">Customer</label><input data-h="customer" placeholder="Customer"></div>
+        <div><label class="fl">Customer Rep.</label><input data-h="custRep"></div>
+        <div><label class="fl">Baker Rep.</label><input data-h="bakerRep"></div>
+        <div><label class="fl">Field</label><input data-h="field"></div>
+        <div><label class="fl">Well No.</label><input data-h="well"></div>
+        <div><label class="fl">Sales Order</label><input data-h="salesOrder"></div>
+        <div><label class="fl">Job Number</label><input data-h="jobNo"></div>
+        <div><label class="fl">Rig Name</label><input data-h="rig"></div>
+        <div><label class="fl">Completion Type</label><input data-h="compType" placeholder="Single / Dual"></div>
+        <div><label class="fl">Date</label><input data-h="date" type="date"></div>
+        <div><label class="fl">Schematic status</label><input data-h="status" placeholder="FINAL"></div>
+        <div><label class="fl">ORKB (m)</label><input data-h="orkb" type="number" inputmode="decimal" step="0.01"></div>
+        <div><label class="fl">RKB (m)</label><input data-h="rkb" type="number" inputmode="decimal" step="0.01"></div>
+        <div><label class="fl">Make-up loss per joint (m)</label><input data-h="mu" type="number" inputmode="decimal" step="0.000001" placeholder="0.060325"></div>
       </div>
-      <p class="hint">القاع هو عمق أول قطعة من تحت (الشوز). البرنامج يحسب باقي الأعماق لفوق منها.</p>
+      <p class="hint">ORKB وRKB بالأمتار. الميك أب لوس بيتخصم من طول كل جوينت في التالي (Net Length = LENGTH − M/U loss).</p>
     </div>
 
     <div class="card">
-      <h2>القطع <span class="chip" id="cntChip">0</span></h2>
+      <h2>التيوبلارز</h2>
+      <div id="tubs"></div>
+      <button class="btn ghost sm" id="addTub" type="button" style="margin-top:8px">+ ضيف صف</button>
+    </div>
+  </section>
+
+  <!-- ============ EQUIPMENT ============ -->
+  <section id="v-items" hidden>
+    <div class="card">
+      <h2>القطع — من فوق لتحت من ORKB</h2>
+      <p class="hint">الترتيب هنا هو ترتيب الإنزال: أول صف تحت ORKB، وآخر صف هو قاع السترلنج. الطول الكلي للصف، والميك أب لوس لكل جوينت. لو الصف فيه عدد جوينتات (Qty) التالي هيفردهم جوينت جوينت.</p>
       <div id="items"></div>
-      <div class="row" style="margin-top:10px">
-        <button class="btn" id="addBtn" type="button">+ ضيف قطعة</button>
-        <button class="btn ghost sm" id="sampleBtn" type="button">حمّل مثال</button>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="addItem" type="button">+ ضيف قطعة</button>
+        <button class="btn ghost sm" id="demoBtn" type="button">حمّل مثال</button>
       </div>
     </div>
-
     <div class="card">
-      <h2>لصق سريع من التيكت</h2>
-      <p class="hint">سطر لكل قطعة: النوع أو الوصف، وبعده الأرقام: OD، ID، الطول. مثال:<br>
-      shoe 9.625 8.535 0.5<br>
-      casing 9.625 8.535 11.9</p>
-      <textarea id="pasteBox" placeholder="shoe 9.625 8.535 0.5&#10;casing 9.625 8.535 11.9"></textarea>
-      <div class="row" style="margin-top:8px">
+      <h2>لصق من الإكسل</h2>
+      <p class="hint">انسخ الصفوف من الشيت والصقها هنا. الأعمدة: ASSY، Description، P/N، S/N، Qty، OD، ID، Length، M/U loss، Notes — أي عمود فاضي سيبه فاضي.</p>
+      <textarea id="pasteBox" placeholder="TBG HGR&#9;3.500 IN X 11.00 IN EUE TBG HGR&#9;P/N&#9;S/N&#9;1&#9;11&#9;2.99&#9;0.29&#9;0&#10;PUP JOINT&#9;PUP JOINT 3.500 9.30 EUE&#9;&#9;&#9;1&#9;3.5&#9;2.99&#9;1.625&#9;0"></textarea>
+      <div class="row" style="margin-top:7px">
         <button class="btn sm" id="pasteBtn" type="button">ضيف من اللصق</button>
         <button class="btn ghost sm" id="exportBtn" type="button">نسخة احتياطية</button>
         <button class="btn ghost sm" id="importBtn" type="button">استرجاع</button>
         <input id="importFile" type="file" accept=".json,application/json" hidden>
+        <button class="btn danger sm" id="clearBtn" type="button">امسح الكل</button>
       </div>
     </div>
   </section>
 
-  <section id="view-draw" hidden>
+  <!-- ============ SCHEMATIC ============ -->
+  <section id="v-draw" hidden>
     <div class="card">
       <div class="sum">
-        <div><b id="sLen">0</b><span>الطول الكلي (m)</span></div>
-        <div><b id="sTop">—</b><span>أعلى نقطة (m)</span></div>
-        <div><b id="sN">0</b><span>عدد القطع</span></div>
+        <div><b id="sBottom">—</b><span>End of string (m)</span></div>
+        <div><b id="sLen">—</b><span>الطول الكلي (m)</span></div>
+        <div><b id="sN">0</b><span>عدد الصفوف</span></div>
       </div>
-      <div class="row noprint" style="margin-bottom:10px">
+      <div class="row noprint" style="margin-bottom:8px">
         <button class="btn" id="printBtn" type="button">طباعة / PDF</button>
-        <button class="btn ghost sm" id="toStringBtn" type="button">تعديل القطع</button>
+        <button class="btn ghost sm" id="toItems" type="button">تعديل القطع</button>
       </div>
-      <div id="svgWrap"></div>
-      <div class="legend" id="legend"></div>
+      <div id="schWrap"></div>
     </div>
     <div class="card">
-      <h2>التالي (Running tally)</h2>
-      <div id="tally"></div>
+      <h2>Running List — من تحت لفوق</h2>
+      <div class="tallyband" id="tallyBand"></div>
+      <div class="tblwrap"><div id="tally"></div></div>
     </div>
   </section>
 </main>
 
 <nav class="noprint">
-  <button id="nav-string" class="on" type="button">
-    <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>القطع
-  </button>
-  <button id="nav-draw" type="button">
-    <svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="6" rx="1"/><rect x="8" y="10" width="8" height="5" rx="1"/><rect x="8" y="16" width="8" height="5" rx="1"/></svg>الرسم والتالي
-  </button>
+  <button id="n-head" class="on" type="button"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>البيانات</button>
+  <button id="n-items" type="button"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>القطع</button>
+  <button id="n-draw" type="button"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="6" rx="1"/><rect x="8" y="10" width="8" height="5" rx="1"/><rect x="8" y="16" width="8" height="5" rx="1"/></svg>الرسم والتالي</button>
 </nav>
-
 <div class="toast" id="toast"></div>
 
 <script>
 (function(){
   "use strict";
+  var KEY = "completion-schematic.v2";
 
-  var KEY = "completion-tally.v1";
+  var state = {
+    v: 2,
+    head: {customer:"", custRep:"", bakerRep:"", field:"", well:"", salesOrder:"", jobNo:"", rig:"",
+           compType:"", date:"", status:"FINAL", orkb:null, rkb:null, mu:null},
+    tubs: [],
+    items: []
+  };
 
-  /* Types: label in Arabic, short code, colour for the drawing. */
-  var TYPES = [
-    {k:"shoe",     ar:"شوز / قاعدة",           c:"#0f766e"},
-    {k:"casing",   ar:"كاسنج",                  c:"#94a3b8"},
-    {k:"liner",    ar:"لاينر",                  c:"#a5b4c8"},
-    {k:"hanger",   ar:"هانجر",                  c:"#115e59"},
-    {k:"float",    ar:"فلوت كولار / فلوت شو",   c:"#0e7490"},
-    {k:"packer",   ar:"باكر",                   c:"#b45309"},
-    {k:"tubing",   ar:"تيوبنج",                 c:"#64748b"},
-    {k:"pup",      ar:"بب جوينت",               c:"#7c8794"},
-    {k:"mandrel",  ar:"ماندريل جاز ليفت",       c:"#7c3aed"},
-    {k:"sssv",     ar:"صمام أمان (SSSV)",       c:"#9333ea"},
-    {k:"seal",     ar:"سيل اسمبلي",             c:"#0891b2"},
-    {k:"pb",       ar:"بولش بور",               c:"#0d9488"},
-    {k:"mule",     ar:"مول شو",                 c:"#475569"},
-    {k:"mill",     ar:"ميل / سكرابر",           c:"#a16207"},
-    {k:"xover",    ar:"كروس أوفر",              c:"#c2410c"},
-    {k:"sub",      ar:"صب",                     c:"#94a3b8"},
-    {k:"other",    ar:"أخرى",                   c:"#8fa39d"}
-  ];
-  var T = {};
-  TYPES.forEach(function(t){ T[t.k] = t; });
-
-  function typeOf(k){ return T[k] || T.other; }
-  function uid(){ return "c" + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
-  function num(v){ var n = parseFloat(String(v == null ? "" : v).replace(/[^\d.\-]/g, "")); return isFinite(n) ? n : null; }
+  function uid(){ return "i" + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
+  function num(v){ if(v === "" || v === null || v === undefined) return null;
+    var n = parseFloat(String(v).replace(/[^\d.\-]/g, "")); return isFinite(n) ? n : null; }
   function fmt(n, d){
-    if(n === null || n === undefined || !isFinite(n)) return "—";
-    var s = Number(n).toFixed(d === undefined ? 2 : d);
-    return s.replace(/\.?0+$/, "");
+    if(n === null || n === undefined || !isFinite(n)) return "";
+    var s = Number(n).toFixed(d === undefined ? 3 : d);
+    return s.replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
   }
-  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
-
-  var state = {v:1, job:"", base:null, items:[]};
+  function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
 
   function load(){
     try{
       var raw = localStorage.getItem(KEY);
-      if(raw){
-        var o = JSON.parse(raw);
-        if(o && o.items && o.items.length !== undefined){
-          state.job = o.job || "";
-          state.base = (o.base === null || o.base === undefined || o.base === "") ? null : Number(o.base);
-          state.items = o.items.map(function(it){
-            return {id: it.id || uid(), type: it.type || "other", desc: it.desc || "",
-                    od: it.od === "" || it.od == null ? null : Number(it.od),
-                    idia: it.idia === "" || it.idia == null ? null : Number(it.idia),
-                    len: it.len === "" || it.len == null ? null : Number(it.len),
-                    note: it.note || ""};
-          });
-        }
-      }
-    }catch(e){ /* a corrupt store must not stop the app */ }
+      if(!raw) return;
+      var o = JSON.parse(raw);
+      if(!o) return;
+      if(o.head) for(var k in state.head) if(k in o.head) state.head[k] = o.head[k];
+      state.tubs = (o.tubs || []).map(function(t){ return {id:t.id||uid(), desc:t.desc||"", drift:t.drift==null?null:Number(t.drift),
+        size:t.size||"", weight:t.weight==null?null:Number(t.weight), grade:t.grade||"", thread:t.thread||"",
+        idia:t.idia==null?null:Number(t.idia), interval:t.interval||""}; });
+      state.items = (o.items || []).map(function(it){ return {id:it.id||uid(), assy:it.assy||"", desc:it.desc||"",
+        pn:it.pn||"", sn:it.sn||"", qty:it.qty==null?1:Number(it.qty), od:it.od==null?null:Number(it.od),
+        idia:it.idia==null?null:Number(it.idia), len:it.len==null?null:Number(it.len),
+        mu:it.mu==null?null:Number(it.mu), note:it.note||""}; });
+    }catch(e){}
   }
-  function save(){
-    try{ localStorage.setItem(KEY, JSON.stringify({v:1, job:state.job, base:state.base, items:state.items})); }
-    catch(e){ toast("مش قادر أحفظ على الجهاز"); }
-  }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){ toast("مش قادر أحفظ"); } }
+  function toast(m){ var el = document.getElementById("toast"); el.textContent = m; el.classList.add("on");
+    clearTimeout(el._t); el._t = setTimeout(function(){ el.classList.remove("on"); }, 1700); }
 
-  function toast(msg){
-    var el = document.getElementById("toast");
-    el.textContent = msg;
-    el.classList.add("on");
-    clearTimeout(el._t);
-    el._t = setTimeout(function(){ el.classList.remove("on"); }, 1800);
-  }
-
-  /* ---------- depths ---------- */
-  function depths(){
-    var base = state.base === null ? 0 : state.base;
+  /* ---------- the engineering ---------- */
+  /* Items run top-down from ORKB. Each row carries its total length as run and the
+     make-up loss per joint; net = length - qty * mu. The schematic top of a row is the
+     sum of the lengths above it; the running list walks the same rows from the bottom,
+     taking net lengths off the top of each joint. */
+  function rows(){
+    var orkb = state.head.orkb === null ? 0 : state.head.orkb;
     var out = [];
-    var run = 0;                       /* metres accumulated from the base upward */
-    state.items.forEach(function(it){
+    var top = 0;
+    out.push({kind:"orkb", label:"ORKB", len:orkb, qty:0, mu:0, net:orkb, top:0, bottom:orkb, od:null, idia:null, note:""});
+    top = orkb;
+    state.items.forEach(function(it, i){
+      var qty = (it.qty === null || it.qty === undefined || it.qty < 1) ? 1 : Math.round(it.qty);
       var len = it.len === null ? 0 : it.len;
-      var bottom = base - run;
-      var top = bottom - len;
-      out.push({it:it, len:len, bottom:bottom, top:top, run:run});
-      run += len;
+      var mu = it.mu === null ? 0 : it.mu;
+      var net = len - qty * mu;
+      out.push({kind:"item", i:i, it:it, label:it.desc || it.assy || ("قطعة " + (i+1)), len:len, qty:qty, mu:mu,
+                net:net, top:top, bottom:top + net, od:it.od, idia:it.idia, note:it.note||""});
+      top += net;
     });
     return out;
   }
+  function endOfString(){ var r = rows(); var last = r[r.length-1]; return last ? last.bottom : 0; }
 
-  /* ---------- string view ---------- */
+  /* the running list: bottom-up, one line per joint */
+  function joints(){
+    var r = rows();
+    var body = r.filter(function(x){ return x.kind === "item"; });
+    var lines = [];
+    /* walk from the last item upward */
+    var top = endOfString();
+    lines.push({jt:"", desc:"End of string", len:null, net:null, top:top, rih:0, od:null, idia:null, note:""});
+    var rih = 0;
+    for(var k = body.length - 1; k >= 0; k--){
+      var row = body[k];
+      var qty = row.qty, total = row.len, mu = row.mu;
+      var per = qty > 0 ? total / qty : total;
+      for(var j = qty; j >= 1; j--){
+        var net = per - mu;
+        top = top - net;
+        rih += net;
+        lines.push({jt:"", desc:row.label, len:per, net:net, top:top, rih:rih, od:row.od, idia:row.idia, note:row.note});
+      }
+    }
+    /* number the joints that came from a multi-joint row, bottom first */
+    var n = 0;
+    for(var q = lines.length - 1; q >= 0; q--){
+      var L = lines[q];
+      if(L.len === null) continue;
+      var src = body.filter(function(b){ return b.label === L.desc; })[0];
+      if(src && src.qty > 1){ L.jt = ++n; }
+    }
+    return lines;
+  }
+
+  /* ---------- render: header + tubulars ---------- */
+  function renderHead(){
+    document.querySelectorAll("[data-h]").forEach(function(el){
+      var k = el.getAttribute("data-h");
+      var v = state.head[k];
+      el.value = (v === null || v === undefined) ? "" : v;
+    });
+    var box = document.getElementById("tubs");
+    if(!state.tubs.length){ box.innerHTML = '<div class="empty">مفيش تيوبلارز. اضغط «ضيف صف».</div>'; return; }
+    var h = "";
+    state.tubs.forEach(function(t, i){
+      h += '<div class="item" data-tid="' + t.id + '">' +
+        '<div class="top"><span class="idx">' + (i+1) + '</span><span class="nm">' + esc(t.desc || "—") + '</span></div>' +
+        '<div class="f">' +
+        '<div><label>Description</label><input data-t="desc" value="' + esc(t.desc) + '"></div>' +
+        '<div><label>Size</label><input data-t="size" value="' + esc(t.size) + '"></div>' +
+        '<div><label>Weight</label><input data-t="weight" type="number" step="0.1" value="' + (t.weight === null ? "" : t.weight) + '"></div>' +
+        '<div><label>Grade</label><input data-t="grade" value="' + esc(t.grade) + '"></div>' +
+        '<div><label>Thread</label><input data-t="thread" value="' + esc(t.thread) + '"></div>' +
+        '<div><label>Drift (in)</label><input data-t="drift" type="number" step="0.001" value="' + (t.drift === null ? "" : t.drift) + '"></div>' +
+        '<div><label>ID (in)</label><input data-t="idia" type="number" step="0.001" value="' + (t.idia === null ? "" : t.idia) + '"></div>' +
+        '<div><label>Interval</label><input data-t="interval" value="' + esc(t.interval) + '" placeholder="Surface To 1195"></div>' +
+        '</div>' +
+        '<div class="acts"><button class="iconbtn" data-ta="del" style="color:var(--danger)">✕</button></div></div>';
+    });
+    box.innerHTML = h;
+  }
+
+  /* ---------- render: items ---------- */
   function renderItems(){
     var box = document.getElementById("items");
-    if(!state.items.length){
-      box.innerHTML = '<div class="empty">مفيش قطع لسه.<br>اضغط «ضيف قطعة» أو «حمّل مثال».</div>';
-    } else {
+    if(!state.items.length){ box.innerHTML = '<div class="empty">مفيش قطع. اضغط «ضيف قطعة» أو «حمّل مثال».</div>'; }
+    else {
       var h = "";
       state.items.forEach(function(it, i){
-        var opts = TYPES.map(function(t){
-          return '<option value="' + t.k + '"' + (t.k === it.type ? " selected" : "") + '>' + esc(t.ar) + '</option>';
-        }).join("");
         h += '<div class="item" data-id="' + it.id + '">' +
-          '<div class="top"><span class="idx">' + (i+1) + '</span>' +
-          '<span class="nm">' + esc(it.desc || typeOf(it.type).ar) + '</span>' +
-          '<span class="chip">' + esc(fmt(it.len)) + ' m</span></div>' +
+          '<div class="top"><span class="idx">' + (i+1) + '</span><span class="nm">' + esc(it.desc || it.assy || "—") + '</span>' +
+          '<span class="chip">' + fmt(it.len) + ' m</span>' + (it.qty > 1 ? '<span class="chip">' + it.qty + ' jt</span>' : '') + '</div>' +
           '<div class="f">' +
-            '<div><label>النوع</label><select data-f="type">' + opts + '</select></div>' +
-            '<div><label>OD (in)</label><input data-f="od" type="number" inputmode="decimal" step="0.001" value="' + (it.od === null ? "" : it.od) + '"></div>' +
-            '<div><label>ID (in)</label><input data-f="idia" type="number" inputmode="decimal" step="0.001" value="' + (it.idia === null ? "" : it.idia) + '"></div>' +
-            '<div><label>الطول (m)</label><input data-f="len" type="number" inputmode="decimal" step="0.01" value="' + (it.len === null ? "" : it.len) + '"></div>' +
+          '<div><label>ASSY.</label><input data-f="assy" value="' + esc(it.assy) + '"></div>' +
+          '<div><label>Description</label><input data-f="desc" value="' + esc(it.desc) + '"></div>' +
+          '<div><label>P/N</label><input data-f="pn" value="' + esc(it.pn) + '"></div>' +
+          '<div><label>S/N</label><input data-f="sn" value="' + esc(it.sn) + '"></div>' +
+          '<div><label>Qty</label><input data-f="qty" type="number" min="1" step="1" value="' + (it.qty == null ? 1 : it.qty) + '"></div>' +
+          '<div><label>Length (m)</label><input data-f="len" type="number" step="0.001" value="' + (it.len === null ? "" : it.len) + '"></div>' +
+          '<div><label>OD (in)</label><input data-f="od" type="number" step="0.001" value="' + (it.od === null ? "" : it.od) + '"></div>' +
+          '<div><label>ID (in)</label><input data-f="idia" type="number" step="0.001" value="' + (it.idia === null ? "" : it.idia) + '"></div>' +
+          '<div><label>M/U loss (m)</label><input data-f="mu" type="number" step="0.000001" value="' + (it.mu === null ? "" : it.mu) + '"></div>' +
+          '<div><label>Notes</label><input data-f="note" value="' + esc(it.note) + '"></div>' +
           '</div>' +
           '<div class="acts">' +
-            '<button class="iconbtn" data-a="up" title="فوق">↑</button>' +
-            '<button class="iconbtn" data-a="down" title="تحت">↓</button>' +
-            '<button class="iconbtn" data-a="dup" title="نسخة">⧉</button>' +
-            '<span style="flex:1"></span>' +
-            '<button class="iconbtn" data-a="del" title="امسح" style="color:var(--danger)">✕</button>' +
-          '</div>' +
-        '</div>';
+          '<button class="iconbtn" data-a="up">↑</button><button class="iconbtn" data-a="down">↓</button>' +
+          '<button class="iconbtn" data-a="dup">⧉</button><span style="flex:1"></span>' +
+          '<button class="iconbtn" data-a="del" style="color:var(--danger)">✕</button></div></div>';
       });
       box.innerHTML = h;
     }
-    document.getElementById("cntChip").textContent = state.items.length;
-    document.getElementById("pillCount").textContent = state.items.length + " قطعة";
-    document.getElementById("f-job").value = state.job;
-    document.getElementById("f-base").value = state.base === null ? "" : state.base;
+    document.getElementById("pillCount").textContent = state.items.length + " rows";
   }
 
-  /* ---------- drawing ---------- */
+  /* ---------- render: schematic + tally ---------- */
   function renderDraw(){
-    var rows = depths();
-    var total = rows.reduce(function(a, r){ return a + r.len; }, 0);
-    var base = state.base === null ? 0 : state.base;
-    var top = rows.length ? rows[rows.length - 1].top : null;
-
+    var r = rows();
+    var bottom = endOfString();
+    var total = r.reduce(function(a, x){ return a + (x.kind === "item" ? x.net : 0); }, 0);
+    document.getElementById("sBottom").textContent = fmt(bottom);
     document.getElementById("sLen").textContent = fmt(total);
-    document.getElementById("sTop").textContent = top === null ? "—" : fmt(top);
-    document.getElementById("sN").textContent = rows.length;
+    document.getElementById("sN").textContent = state.items.length;
 
-    var wrap = document.getElementById("svgWrap");
-    var tally = document.getElementById("tally");
-
-    if(!rows.length){
-      wrap.innerHTML = '<div class="empty">مفيش قطع ترسمها.</div>';
-      tally.innerHTML = '<div class="empty">مفيش تالي.</div>';
-      document.getElementById("legend").innerHTML = "";
-      return;
-    }
-
-    /* Heights: a 12 m joint and a 0.5 m shoe must both stay readable, so the drawing is
-       schematic, not to scale. Every box keeps a minimum height and the real length is
-       printed on it. */
-    var W = 360, PAD_T = 26, PAD_B = 18, LABEL_W = 150, COL_W = 96;
-    var hOf = function(len){ return Math.max(30, Math.min(96, 26 + len * 5)); };
-    var heights = rows.map(function(r){ return hOf(r.len); });
-    var H = PAD_T + PAD_B + heights.reduce(function(a, b){ return a + b; }, 0);
-    var colX = 18;
-
-    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + Math.min(H, 1400) + '" preserveAspectRatio="xMidYMin meet" role="img" aria-label="schematic">';
-    s += '<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
-         '<line x1="0" y1="0" x2="0" y2="6" stroke="#ffffff" stroke-opacity=".45" stroke-width="2"/></pattern></defs>';
-
-    var y = PAD_T;
-    rows.forEach(function(r, i){
-      var h = heights[i];
-      var t = typeOf(r.it.type);
-      /* bottom-up drawing: the first item sits at the bottom of the column */
-      var yy = H - PAD_B - rows.slice(0, i + 1).reduce(function(a, x){ return a + hOf(x.len); }, 0);
-      var isCasing = r.it.type === "casing" || r.it.type === "liner";
-      var fill = t.c;
-      s += '<rect x="' + colX + '" y="' + yy + '" width="' + COL_W + '" height="' + h + '" rx="3" fill="' + fill + '" fill-opacity="' + (isCasing ? ".35" : ".85") + '"/>';
-      if(isCasing) s += '<rect x="' + colX + '" y="' + yy + '" width="' + COL_W + '" height="' + h + '" rx="3" fill="url(#hatch)" fill-opacity=".5"/>';
-      s += '<rect x="' + colX + '" y="' + yy + '" width="' + COL_W + '" height="' + h + '" rx="3" fill="none" stroke="#0b3b38" stroke-opacity=".25"/>';
-      /* depth ticks */
-      s += '<line x1="' + (colX + COL_W) + '" y1="' + yy + '" x2="' + (colX + COL_W + 8) + '" y2="' + yy + '" stroke="#94a3b8"/>';
-      s += '<text x="' + (colX + COL_W + 12) + '" y="' + (yy + 4) + '" font-size="10" fill="#6b8079">' + fmt(r.top) + '</text>';
-      if(i === rows.length - 1){
-        s += '<line x1="' + (colX + COL_W) + '" y1="' + (yy + h) + '" x2="' + (colX + COL_W + 8) + '" y2="' + (yy + h) + '" stroke="#94a3b8"/>';
-        s += '<text x="' + (colX + COL_W + 12) + '" y="' + (yy + h + 4) + '" font-size="10" fill="#6b8079">' + fmt(r.bottom) + '</text>';
-      }
-      /* label inside if it fits, otherwise beside */
-      var label = (i + 1) + ". " + (r.it.desc || t.ar);
-      var sub = fmt(r.len) + " m" + (r.it.od !== null && r.it.od !== undefined ? " · " + fmt(r.it.od, 3) + " in" : "");
-      if(h >= 42){
-        s += '<text x="' + (colX + 6) + '" y="' + (yy + 17) + '" font-size="11" font-weight="600" fill="#0b3b38">' + esc(label.length > 16 ? label.slice(0, 16) + "…" : label) + '</text>';
-        s += '<text x="' + (colX + 6) + '" y="' + (yy + 32) + '" font-size="10" fill="#123">' + esc(sub) + '</text>';
-      } else {
-        s += '<text x="' + (colX + COL_W + 46) + '" y="' + (yy + h / 2 + 4) + '" font-size="10.5" fill="#10201d">' + esc(label.length > 20 ? label.slice(0, 20) + "…" : label) + ' · ' + esc(sub) + '</text>';
-      }
+    /* schematic column beside the equipment table */
+    var H = 0, hs = [];
+    r.forEach(function(x){ var h = Math.max(16, Math.min(70, 10 + Math.abs(x.len) * 3)); hs.push(h); H += h; });
+    var svgH = Math.max(H, 40);
+    var s = '<div class="tblwrap"><table><thead><tr><th style="width:64px">Schematic</th><th>ASSY.</th><th>Description</th><th>P/N</th><th>S/N</th><th class="n">Qty</th><th class="n">OD</th><th class="n">ID</th><th class="n">Length net</th><th class="n">Gross</th><th class="n">Top MD</th></tr></thead><tbody>';
+    var y = 0;
+    r.forEach(function(x, i){
+      var h = hs[i];
+      var isC = /csg|liner|casing|لاينر|كاسنج/i.test(x.label);
+      var fill = x.kind === "orkb" ? "#cbd5e1" : (isC ? "#94a3b8" : (/tubing|joint|تيوب/i.test(x.label) ? "#0f766e" : "#b45309"));
+      s += '<tr><td style="padding:0">' +
+        '<svg width="60" height="' + h + '" style="display:block">' +
+        '<rect x="14" y="1" width="30" height="' + Math.max(h-2,4) + '" rx="2" fill="' + fill + '" fill-opacity="' + (isC ? ".55" : ".9") + '"/>' +
+        '<line x1="44" y1="1" x2="56" y2="1" stroke="#94a3b8"/></svg></td>' +
+        '<td>' + esc(x.kind === "orkb" ? "ORKB" : (x.it.assy || "")) + '</td>' +
+        '<td>' + esc(x.kind === "orkb" ? "ORKB to wellhead" : x.label) + '</td>' +
+        '<td>' + esc(x.kind === "orkb" ? "" : x.it.pn) + '</td>' +
+        '<td>' + esc(x.kind === "orkb" ? "" : x.it.sn) + '</td>' +
+        '<td class="n">' + (x.kind === "orkb" ? "" : x.qty) + '</td>' +
+        '<td class="n">' + fmt(x.od, 3) + '</td>' +
+        '<td class="n">' + fmt(x.idia, 3) + '</td>' +
+        '<td class="n">' + fmt(x.net) + '</td>' +
+        '<td class="n">' + (x.kind === "orkb" ? "" : fmt(x.len)) + '</td>' +
+        '<td class="n">' + fmt(x.top) + '</td></tr>';
       y += h;
     });
-    s += '</svg>';
-    wrap.innerHTML = s;
+    s += '<tr><td></td><td colspan="9"><b>End of string</b></td><td class="n"><b>' + fmt(bottom) + '</b></td></tr>';
+    s += '</tbody></table></div>';
+    document.getElementById("schWrap").innerHTML = s;
 
-    var legend = "";
-    var used = {};
-    rows.forEach(function(r){ used[r.it.type] = 1; });
-    Object.keys(used).forEach(function(k){
-      var t = typeOf(k);
-      legend += '<span><i style="background:' + t.c + '"></i>' + esc(t.ar) + '</span>';
+    /* running list */
+    var L = joints();
+    document.getElementById("tallyBand").textContent = "ORKB " + fmt(state.head.orkb) + " m · RKB " + fmt(state.head.rkb) +
+      " m · M/U loss " + fmt(state.head.mu, 6) + " m/joint";
+    var t = '<table><thead><tr><th class="n">Jt No.</th><th>Description</th><th class="n">LENGTH</th><th class="n">Net Length</th>' +
+            '<th class="n">Top of Jt ORKB</th><th class="n">RIH RKB</th><th class="n">RIH Tally</th><th class="n">OD</th><th class="n">ID</th><th>Notes</th></tr></thead><tbody>';
+    L.forEach(function(x){
+      t += '<tr><td class="n">' + (x.jt === "" ? "" : x.jt) + '</td><td>' + esc(x.desc) + '</td>' +
+           '<td class="n">' + fmt(x.len) + '</td><td class="n">' + fmt(x.net) + '</td>' +
+           '<td class="n">' + fmt(x.top) + '</td><td class="n">' + fmt(x.rih) + '</td><td class="n">' + fmt(x.rih) + '</td>' +
+           '<td class="n">' + fmt(x.od, 3) + '</td><td class="n">' + fmt(x.idia, 3) + '</td><td>' + esc(x.note) + '</td></tr>';
     });
-    document.getElementById("legend").innerHTML = legend;
-
-    /* running tally table, deepest first (same order as the drawing, bottom up) */
-    var th = '<table><thead><tr><th>#</th><th>القطعة</th><th class="n">الطول</th><th class="n">من (m)</th><th class="n">إلى (m)</th><th class="n">تراكمي</th></tr></thead><tbody>';
-    rows.forEach(function(r, i){
-      th += '<tr><td>' + (i + 1) + '</td><td>' + esc(r.it.desc || typeOf(r.it.type).ar) + '</td>' +
-            '<td class="n">' + fmt(r.len) + '</td>' +
-            '<td class="n">' + fmt(r.bottom) + '</td>' +
-            '<td class="n">' + fmt(r.top) + '</td>' +
-            '<td class="n">' + fmt(r.run + r.len) + '</td></tr>';
-    });
-    th += '</tbody></table>';
-    th += '<p class="hint">التراكمي = مجموع الأطوال من القاع لحد آخر القطعة. «من» أعمق من «إلى» لأن العد من تحت لفوق.</p>';
-    tally.innerHTML = th;
+    t += '</tbody></table>';
+    document.getElementById("tally").innerHTML = t;
   }
 
-  function render(){
-    renderItems();
-    renderDraw();
-  }
+  function render(){ renderHead(); renderItems(); renderDraw(); }
 
   /* ---------- events ---------- */
-  function addItem(pre){
-    state.items.push({id:uid(), type:(pre && pre.type) || "casing", desc:(pre && pre.desc) || "",
-      od:(pre && pre.od) != null ? pre.od : null, idia:(pre && pre.idia) != null ? pre.idia : null,
-      len:(pre && pre.len) != null ? pre.len : null, note:""});
-    save(); render();
-  }
-
-  document.getElementById("addBtn").addEventListener("click", function(){ addItem(null); });
-
-  document.getElementById("items").addEventListener("input", function(e){
-    var t = e.target;
-    var f = t.getAttribute("data-f");
-    if(!f) return;
-    var card = t.closest(".item");
-    var id = card && card.getAttribute("data-id");
-    var it = state.items.filter(function(x){ return x.id === id; })[0];
-    if(!it) return;
-    if(f === "type"){ it.type = t.value; }
-    else if(f === "od"){ it.od = t.value === "" ? null : num(t.value); }
-    else if(f === "idia"){ it.idia = t.value === "" ? null : num(t.value); }
-    else if(f === "len"){ it.len = t.value === "" ? null : num(t.value); }
-    save();
-    /* keep the header chip in step while typing, without re-rendering the field */
-    var chip = card.querySelector(".chip");
-    if(chip) chip.textContent = fmt(it.len) + " m";
-    renderDraw();
+  document.querySelectorAll("[data-h]").forEach(function(el){
+    el.addEventListener("input", function(){
+      var k = el.getAttribute("data-h");
+      state.head[k] = (el.type === "number") ? num(el.value) : el.value;
+      save(); renderDraw();
+    });
   });
 
+  document.getElementById("tubs").addEventListener("input", function(e){
+    var f = e.target.getAttribute("data-t"); if(!f) return;
+    var card = e.target.closest("[data-tid]"); var id = card.getAttribute("data-tid");
+    var t = state.tubs.filter(function(x){ return x.id === id; })[0]; if(!t) return;
+    t[f] = (e.target.type === "number") ? num(e.target.value) : e.target.value;
+    save();
+  });
+  document.getElementById("tubs").addEventListener("click", function(e){
+    var b = e.target.closest("[data-ta]"); if(!b) return;
+    var id = b.closest("[data-tid]").getAttribute("data-tid");
+    state.tubs = state.tubs.filter(function(x){ return x.id !== id; });
+    save(); render();
+  });
+  document.getElementById("addTub").addEventListener("click", function(){
+    state.tubs.push({id:uid(), desc:"", drift:null, size:"", weight:null, grade:"", thread:"", idia:null, interval:""});
+    save(); render();
+  });
+
+  document.getElementById("items").addEventListener("input", function(e){
+    var f = e.target.getAttribute("data-f"); if(!f) return;
+    var id = e.target.closest("[data-id]").getAttribute("data-id");
+    var it = state.items.filter(function(x){ return x.id === id; })[0]; if(!it) return;
+    if(f === "qty"){ it.qty = Math.max(1, Math.round(num(e.target.value) || 1)); }
+    else if(["od","idia","len","mu"].indexOf(f) >= 0){ it[f] = num(e.target.value); }
+    else it[f] = e.target.value;
+    save(); renderDraw();
+  });
   document.getElementById("items").addEventListener("click", function(e){
-    var b = e.target.closest("[data-a]");
-    if(!b) return;
-    var card = b.closest(".item");
-    var id = card.getAttribute("data-id");
-    var i = state.items.findIndex(function(x){ return x.id === id; });
-    if(i < 0) return;
+    var b = e.target.closest("[data-a]"); if(!b) return;
+    var id = b.closest("[data-id]").getAttribute("data-id");
+    var i = state.items.findIndex(function(x){ return x.id === id; }); if(i < 0) return;
     var a = b.getAttribute("data-a");
     if(a === "up" && i > 0){ var x = state.items[i]; state.items[i] = state.items[i-1]; state.items[i-1] = x; }
-    else if(a === "down" && i < state.items.length - 1){ var y = state.items[i]; state.items[i] = state.items[i+1]; state.items[i+1] = y; }
+    else if(a === "down" && i < state.items.length-1){ var y = state.items[i]; state.items[i] = state.items[i+1]; state.items[i+1] = y; }
     else if(a === "dup"){ var c = JSON.parse(JSON.stringify(state.items[i])); c.id = uid(); state.items.splice(i+1, 0, c); }
     else if(a === "del"){ state.items.splice(i, 1); }
     save(); render();
   });
-
-  document.getElementById("f-job").addEventListener("input", function(e){ state.job = e.target.value; save(); });
-  document.getElementById("f-base").addEventListener("input", function(e){
-    state.base = e.target.value === "" ? null : num(e.target.value);
-    save(); renderDraw();
+  document.getElementById("addItem").addEventListener("click", function(){
+    state.items.push({id:uid(), assy:"", desc:"", pn:"", sn:"", qty:1, od:null, idia:null, len:null, mu:state.head.mu || null, note:""});
+    save(); render();
   });
 
-  document.getElementById("sampleBtn").addEventListener("click", function(){
-    if(state.items.length && !confirm("المثال هيزود على اللي موجود. أكمل؟")) return;
-    if(state.base === null) state.base = 3200;
+  document.getElementById("demoBtn").addEventListener("click", function(){
+    if(state.items.length && !confirm("المثال هيتضاف على اللي موجود. أكمل؟")) return;
+    if(state.head.orkb === null) state.head.orkb = 8.6;
+    if(state.head.mu === null) state.head.mu = 0.060325;
+    var mu = state.head.mu;
     var demo = [
-      {type:"shoe",    desc:"شوز 9-5/8",        od:9.625, idia:8.535, len:0.5},
-      {type:"casing",  desc:"كاسنج 9-5/8 53.5", od:9.625, idia:8.535, len:11.9},
-      {type:"casing",  desc:"كاسنج 9-5/8 53.5", od:9.625, idia:8.535, len:11.9},
-      {type:"float",   desc:"فلوت كولار",        od:9.625, idia:8.535, len:0.8},
-      {type:"packer",  desc:"باكر 7 in",         od:7.0,   idia:6.0,   len:1.2},
-      {type:"tubing",  desc:"تيوبنج 4-1/2 12.6", od:4.5,   idia:3.958, len:11.5},
-      {type:"mandrel", desc:"ماندريل جاز ليفت",  od:4.5,   idia:3.958, len:1.1},
-      {type:"tubing",  desc:"تيوبنج 4-1/2 12.6", od:4.5,   idia:3.958, len:11.5}
+      {assy:"TBG HGR", desc:"TUBING HANGER", pn:"", sn:"", qty:1, od:11, idia:2.99, len:0.29, mu:0},
+      {assy:"", desc:"PUP JOINT", pn:"", sn:"", qty:1, od:3.5, idia:2.99, len:1.625, mu:mu},
+      {assy:"", desc:"TUBING JOINT", pn:"", sn:"", qty:20, od:3.908, idia:2.959, len:190.155, mu:mu},
+      {assy:"SOW", desc:"SLACK OFF WEIGHT ON PACKER", pn:"", sn:"", qty:1, od:null, idia:null, len:-0.9, mu:0},
+      {assy:"", desc:"PACKER", pn:"", sn:"", qty:1, od:6, idia:2.92, len:2.41, mu:0},
+      {assy:"", desc:"CROSS OVER SUB", pn:"", sn:"", qty:1, od:4.5, idia:2.959, len:0.547, mu:0},
+      {assy:"", desc:"SEATING NIPPLE", pn:"", sn:"", qty:1, od:4.5, idia:2.75, len:0.272, mu:0},
+      {assy:"", desc:"TUBING JOINT", pn:"", sn:"", qty:2, od:4.5, idia:2.992, len:19.209, mu:mu},
+      {assy:"Half Mule Shoe", desc:"HALF MULE SHOE", pn:"", sn:"", qty:1, od:4.5, idia:2.992, len:1.095, mu:0}
     ];
-    demo.forEach(function(d){ state.items.push({id:uid(), type:d.type, desc:d.desc, od:d.od, idia:d.idia, len:d.len, note:""}); });
-    save(); render(); toast("المثال اتحمّل — عدّله أو امسحه");
+    demo.forEach(function(d){ d.id = uid(); d.note = ""; state.items.push(d); });
+    save(); render(); toast("المثال اتحمّل");
   });
 
   document.getElementById("pasteBtn").addEventListener("click", function(){
     var txt = document.getElementById("pasteBox").value || "";
-    var added = 0;
+    var n = 0;
     txt.split(/\r?\n/).forEach(function(line){
-      var s = line.trim();
-      if(!s) return;
-      var parts = s.split(/[\t|;,]+|\s{2,}/).map(function(p){ return p.trim(); }).filter(Boolean);
-      if(parts.length < 2) parts = s.split(/\s+/);
-      /* the last up-to-three numeric tokens are OD, ID and length */
-      var nums = [];
-      while(parts.length > 1 && nums.length < 3 && /^-?\d+(\.\d+)?$/.test(parts[parts.length-1])){
-        nums.unshift(parseFloat(parts.pop()));
-      }
-      if(!nums.length) return;
-      var len = nums[nums.length-1];
-      var od = nums.length > 1 ? nums[0] : null;
-      var idia = nums.length > 2 ? nums[1] : null;
-      var name = parts.join(" ").trim();
-      var t = guessType(name);
-      state.items.push({id:uid(), type:t, desc:name || typeOf(t).ar, od:od, idia:idia, len:len, note:""});
-      added++;
+      if(!line.trim()) return;
+      var p = line.split("\t");
+      if(p.length < 3) p = line.split(/\s*[|;]\s*/);
+      function at(i){ return (p[i] === undefined ? "" : String(p[i]).trim()); }
+      var qty = num(at(4)); if(qty === null || qty < 1) qty = 1;
+      state.items.push({id:uid(), assy:at(0), desc:at(1), pn:at(2), sn:at(3), qty:Math.round(qty),
+        od:num(at(5)), idia:num(at(6)), len:num(at(7)), mu:num(at(8)), note:at(9)});
+      n++;
     });
-    if(added){ save(); render(); document.getElementById("pasteBox").value = ""; toast(added + " قطعة اتضافت"); }
-    else toast("مفيش سطور مفهومة");
+    if(n){ save(); render(); document.getElementById("pasteBox").value = ""; toast(n + " صف اتضاف"); }
+    else toast("مفيش صفوف مفهومة");
   });
 
-  function guessType(name){
-    var s = (name || "").toLowerCase();
-    if(/shoe|شوز/.test(s)) return "shoe";
-    if(/float|فلوت/.test(s)) return "float";
-    if(/liner|لاينر/.test(s)) return "liner";
-    if(/hanger|هانجر/.test(s)) return "hanger";
-    if(/packer|باكر/.test(s)) return "packer";
-    if(/mandrel|ماندريل/.test(s)) return "mandrel";
-    if(/sssv|safety|صمام/.test(s)) return "sssv";
-    if(/seal|سيل/.test(s)) return "seal";
-    if(/polished|polish|بولش/.test(s)) return "pb";
-    if(/mule|مول/.test(s)) return "mule";
-    if(/mill|scraper|ميل|سكرابر/.test(s)) return "mill";
-    if(/x-?over|كروس/.test(s)) return "xover";
-    if(/pup|بب/.test(s)) return "pup";
-    if(/tubing|تيوب/.test(s)) return "tubing";
-    if(/casing|كاسنج/.test(s)) return "casing";
-    if(/sub|صب/.test(s)) return "sub";
-    return "other";
-  }
-
   document.getElementById("exportBtn").addEventListener("click", function(){
-    var blob = new Blob([JSON.stringify({v:1, job:state.job, base:state.base, items:state.items}, null, 2)], {type:"application/json"});
+    var blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "completion-" + (state.job || "string").replace(/[^\w\u0600-\u06FF\-]+/g, "_") + ".json";
+    a.download = "completion-" + (state.head.jobNo || state.head.well || "job").replace(/[^\w\u0600-\u06FF\-]+/g, "_") + ".json";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
     toast("النسخة نزلت");
   });
   document.getElementById("importBtn").addEventListener("click", function(){ document.getElementById("importFile").click(); });
   document.getElementById("importFile").addEventListener("change", function(e){
-    var f = e.target.files && e.target.files[0];
-    if(!f) return;
-    var r = new FileReader();
-    r.onload = function(){
+    var f = e.target.files && e.target.files[0]; if(!f) return;
+    var rd = new FileReader();
+    rd.onload = function(){
       try{
-        var o = JSON.parse(r.result);
+        var o = JSON.parse(rd.result);
         if(!o || !o.items) throw new Error("bad");
-        state.job = o.job || ""; state.base = o.base == null ? null : Number(o.base);
-        state.items = o.items.map(function(it){ return {id:it.id || uid(), type:it.type || "other", desc:it.desc || "",
-          od:it.od == null ? null : Number(it.od), idia:it.idia == null ? null : Number(it.idia),
-          len:it.len == null ? null : Number(it.len), note:it.note || ""}; });
-        save(); render(); toast("اتسترجع");
+        localStorage.setItem(KEY, JSON.stringify(o));
+        location.reload();
       }catch(err){ toast("الملف مش مفهوم"); }
     };
-    r.readAsText(f);
-    e.target.value = "";
+    rd.readAsText(f); e.target.value = "";
+  });
+  document.getElementById("clearBtn").addEventListener("click", function(){
+    if(!confirm("هيمسح كل حاجة على الجهاز. أكمل؟")) return;
+    localStorage.removeItem(KEY); location.reload();
   });
 
   document.getElementById("printBtn").addEventListener("click", function(){ window.print(); });
-  document.getElementById("toStringBtn").addEventListener("click", function(){ show("string"); });
+  document.getElementById("toItems").addEventListener("click", function(){ show("items"); });
 
   function show(which){
-    document.getElementById("view-string").hidden = which !== "string";
-    document.getElementById("view-draw").hidden = which !== "draw";
-    document.getElementById("nav-string").classList.toggle("on", which === "string");
-    document.getElementById("nav-draw").classList.toggle("on", which === "draw");
+    ["head","items","draw"].forEach(function(k){
+      document.getElementById("v-" + k).hidden = (k !== which);
+      document.getElementById("n-" + k).classList.toggle("on", k === which);
+    });
     if(which === "draw") renderDraw();
     try{ localStorage.setItem(KEY + ".view", which); }catch(e){}
   }
-  document.getElementById("nav-string").addEventListener("click", function(){ show("string"); });
-  document.getElementById("nav-draw").addEventListener("click", function(){ show("draw"); });
+  document.getElementById("n-head").addEventListener("click", function(){ show("head"); });
+  document.getElementById("n-items").addEventListener("click", function(){ show("items"); });
+  document.getElementById("n-draw").addEventListener("click", function(){ show("draw"); });
 
-  load();
-  render();
-  var last = null;
-  try{ last = localStorage.getItem(KEY + ".view"); }catch(e){}
-  show(last === "draw" ? "draw" : "string");
+  load(); render();
+  var last = null; try{ last = localStorage.getItem(KEY + ".view"); }catch(e){}
+  show(last === "draw" || last === "items" ? last : "head");
 
   if("serviceWorker" in navigator){
-    window.addEventListener("load", function(){
-      navigator.serviceWorker.register("sw.js").catch(function(){});
-    });
+    window.addEventListener("load", function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); });
   }
 })();
 </script>
