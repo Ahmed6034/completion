@@ -648,7 +648,14 @@ tbody tr:last-child td{border-bottom:0}
   /* the per-joint editor only exists on rows with more than one joint, so a qty change has to
      redraw the row. Done on change (blur), not on every keystroke, so typing is not interrupted. */
   document.getElementById("items").addEventListener("change", function(e){
-    if(e.target.getAttribute("data-f") === "qty") render();
+    var f = e.target.getAttribute("data-f");
+    if(f === "qty"){ render(); return; }
+    if(f === "type"){
+      var card = e.target.closest("[data-id]"); if(!card) return;
+      var id = card.getAttribute("data-id");
+      var it = state.items.filter(function(x){ return x.id === id; })[0]; if(!it) return;
+      it.type = e.target.value; save(); render();
+    }
   });
 
   document.getElementById("items").addEventListener("click", function(e){
