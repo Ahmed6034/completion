@@ -148,6 +148,23 @@ tbody tr:last-child td{border-bottom:0}
   <!-- ============ EQUIPMENT ============ -->
   <section id="v-items" hidden>
     <div class="card">
+      <h2>المكتبة — ضيف قطعة جاهزة</h2>
+      <div class="grid g3">
+        <div><label class="fl">النوع</label><select id="lib-kind"></select></div>
+        <div><label class="fl">المقاس (in)</label><input id="lib-size" inputmode="decimal" placeholder="3.500"></div>
+        <div><label class="fl">الوزن (lb/ft)</label><input id="lib-wt" inputmode="decimal" placeholder="9.30"></div>
+        <div><label class="fl">الثريد</label><input id="lib-thread" placeholder="EUE"></div>
+        <div><label class="fl">الجريد</label><input id="lib-grade" placeholder="L-80"></div>
+        <div><label class="fl">الطول (m)</label><input id="lib-len" inputmode="decimal" placeholder="اتركه فاضي للافتراضي"></div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="lib-add" type="button">ضيف من المكتبة</button>
+        <span class="hint" id="lib-hint" style="margin:0"></span>
+      </div>
+      <p class="hint">الوصف يتكتب بصيغة الشيت، وتقدر تعدّله بعد كده. OD وID بيتحطوا لو المقاس معروف.</p>
+    </div>
+
+    <div class="card">
       <h2>القطع — من فوق لتحت من ORKB</h2>
       <p class="hint">الترتيب هنا هو ترتيب الإنزال: أول صف تحت ORKB، وآخر صف هو قاع السترلنج. الطول الكلي للصف، والميك أب لوس لكل جوينت. لو الصف فيه عدد جوينتات (Qty) التالي هيفردهم جوينت جوينت.</p>
       <div id="items"></div>
@@ -508,6 +525,67 @@ tbody tr:last-child td{border-bottom:0}
     document.getElementById("tally").innerHTML = t;
   }
 
+
+  /* ================= component library =================
+     The descriptions follow the wording his own sheet uses, so a row added here prints and draws
+     the same way as a row imported from his workbook. The OD/ID pairs are the ones his sheet
+     carries for those sizes; anything not in the table is left blank for him to fill. */
+  var SIZES = {
+    "2.375|4.70": {od:2.375, id:1.995}, "2.375|4.60": {od:2.375, id:1.995},
+    "2.875|6.40": {od:2.875, id:2.441}, "2.875|6.50": {od:2.875, id:2.441},
+    "3.500|9.30": {od:3.908, id:2.959}, "3.500|9.20": {od:3.900, id:2.992},
+    "4.500|12.60": {od:4.500, id:3.958}, "4.500|12.75": {od:4.500, id:3.958},
+    "7.000|29.00": {od:7.000, id:6.184}, "7.000|26.00": {od:7.000, id:6.276},
+    "9.625|47.00": {od:9.625, id:8.681}, "9.625|43.50": {od:9.625, id:8.755},
+    "13.375|72.00": {od:13.375, id:12.347}
+  };
+  var LIB = [
+    {k:"tubing",   ar:"TUBING JOINT",     size:"3.500", wt:"9.30", thread:"EUE", grade:"L-80", len:9.63,  mu:true,  od:3.908, id:2.959},
+    {k:"pup",      ar:"PUP JOINT",        size:"3.500", wt:"9.30", thread:"EUE", grade:"L-80", len:1.625, mu:true,  od:3.500, id:2.990},
+    {k:"casing",   ar:"CASING JOINT",     size:"9.625", wt:"47.0", thread:"BTC", grade:"L-80", len:11.90, mu:false, od:9.625, id:8.681},
+    {k:"liner",    ar:"LINER JOINT",      size:"7.000", wt:"29.0", thread:"BTC", grade:"L-80", len:11.90, mu:false, od:7.000, id:6.184},
+    {k:"xsub",     ar:"CROSS OVER SUB",   size:"3.500", wt:"9.30", thread:"EUE", grade:"L-80", len:0.547, mu:false, od:4.500, id:2.959},
+    {k:"xpup",     ar:"CROSS OVER PUP JOINT", size:"3.500", wt:"9.30", thread:"EUE", grade:"L-80", len:1.725, mu:false, od:4.500, id:2.992},
+    {k:"packer",   ar:"PACKER",           size:"3.500", wt:"9.30", thread:"EUE", grade:"",     len:2.410, mu:false, od:6.000, id:2.920},
+    {k:"nipple",   ar:"SEATING NIPPLE",   size:"3.500", wt:"9.30", thread:"EUE", grade:"",     len:0.272, mu:false, od:4.500, id:2.750},
+    {k:"shoe",     ar:"HALF MULE SHOE",   size:"3.500", wt:"9.30", thread:"EUE", grade:"",     len:1.095, mu:false, od:4.500, id:2.992},
+    {k:"hanger",   ar:"TBG HGR",          size:"3.500", wt:"9.30", thread:"EUE", grade:"",     len:0.290, mu:false, od:11.00, id:2.990}
+  ];
+  function libOf(k){ return LIB.filter(function(x){ return x.k === k; })[0] || LIB[0]; }
+  function libDesc(kind, o){
+    var S = o.size, W = o.wt, T = o.thread, G = o.grade;
+    var pair = S + "'' " + W + " LB/FT " + T;
+    if(kind === "tubing")  return "TUBING JOINT " + pair + " BOX UP " + pair + " PIN DOWN " + G;
+    if(kind === "pup")     return "PUP JOINT " + pair + " PIN UP " + pair + " PIN DOWN " + G;
+    if(kind === "casing")  return "CASING JOINT " + pair + " BOX UP " + pair + " PIN DOWN " + G;
+    if(kind === "liner")   return "LINER JOINT " + pair + " BOX UP " + pair + " PIN DOWN " + G;
+    if(kind === "xsub")    return "CROSS OVER SUB " + pair + " BOX UP To " + pair + " PIN DOWN " + G;
+    if(kind === "xpup")    return "CROSS OVER PUP JOINT Thread : " + pair + " BOX UP To " + pair + " PIN DOWN " + G;
+    if(kind === "packer")  return "PACKER " + o.csg + " IN MECHANICAL SET RETRIEVABLE PACKER CSG: " + o.csg + " IN Thread: " + S + " IN " + W + " LB/FT " + T + " BOX UP " + S + " IN " + W + " LB/FT " + T + " PIN";
+    if(kind === "nipple")  return "SEATING NIPPLE W/" + o.profile + " X PROFILE Thread : " + S + " IN " + W + " LB/FT " + T + " BOX UP " + S + " IN " + W + " LB/FT " + T + " PIN DOWN";
+    if(kind === "shoe")    return "Half Mule Shoe Thread : " + S + " IN " + W + " LB/FT " + T + " BOX UP.";
+    if(kind === "hanger")  return S + " In X " + o.bore + " IN  EUE TBG HGR";
+    return o.ar;
+  }
+  function libFill(kind){
+    var d = libOf(kind);
+    var size = document.getElementById("lib-size").value.trim() || d.size;
+    var wt   = document.getElementById("lib-wt").value.trim() || d.wt;
+    var th   = document.getElementById("lib-thread").value.trim() || d.thread;
+    var gr   = document.getElementById("lib-grade").value.trim();
+    var lenIn = document.getElementById("lib-len").value.trim();
+    var key = Number(size).toFixed(3) + "|" + Number(wt).toFixed(2);
+    var dim = SIZES[key] || null;
+    var o = {ar:d.ar, size:size, wt:wt, thread:th, grade:gr, csg:"7.000", profile:"2.750", bore:"11.00"};
+    var it = {id:uid(), assy:(kind === "hanger" ? "TBG HGR" : ""), desc:libDesc(kind, o), pn:"", sn:"", qty:1,
+              od:(dim ? dim.od : d.od), idia:(dim ? dim.id : d.id),
+              len:(lenIn === "" ? d.len : num(lenIn)),
+              mu:(d.mu ? (state.head.mu === null ? 0.060325 : state.head.mu) : 0), note:"", lens:null, nets:null};
+    state.items.push(it);
+    save(); render();
+    return it.desc;
+  }
+
   function render(){ renderHead(); renderItems(); renderDraw(); }
 
   /* ---------- events ---------- */
@@ -580,6 +658,27 @@ tbody tr:last-child td{border-bottom:0}
     }
     save(); render();
   });
+  (function initLib(){
+    var sel = document.getElementById("lib-kind");
+    if(!sel) return;
+    sel.innerHTML = LIB.map(function(x){ return '<option value="' + x.k + '">' + esc(x.ar) + '</option>'; }).join("");
+    function syncDefaults(){
+      var d = libOf(sel.value);
+      document.getElementById("lib-size").value = d.size;
+      document.getElementById("lib-wt").value = d.wt;
+      document.getElementById("lib-thread").value = d.thread;
+      document.getElementById("lib-grade").value = d.grade;
+      document.getElementById("lib-len").value = d.len;
+      document.getElementById("lib-hint").textContent = "";
+    }
+    sel.addEventListener("change", syncDefaults);
+    syncDefaults();
+    document.getElementById("lib-add").addEventListener("click", function(){
+      var desc = libFill(sel.value);
+      toast("اتضافت: " + desc.slice(0, 40));
+    });
+  })();
+
   document.getElementById("addItem").addEventListener("click", function(){
     state.items.push({id:uid(), assy:"", desc:"", pn:"", sn:"", qty:1, od:null, idia:null, len:null, mu:state.head.mu || null, note:""});
     save(); render();
