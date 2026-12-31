@@ -60,6 +60,9 @@ textarea{min-height:88px;font-family:ui-monospace,Menlo,Consolas,monospace;font-
 .item .f label{font-size:10px;color:var(--muted);display:block;margin-bottom:1px}
 .item .f input,.item .f select{padding:7px 8px;font-size:13px;border-radius:9px}
 .item .acts{display:flex;gap:5px;margin-top:7px}
+.item details.jl{margin-top:7px;border-top:1px dashed var(--line);padding-top:6px}
+.item details.jl summary{cursor:pointer;font-size:12px;color:var(--accent-2);font-weight:600}
+.item details.jl textarea{margin-top:6px;min-height:80px;font-size:12.5px}
 .iconbtn{background:#fff;border:1px solid var(--line);border-radius:9px;width:32px;height:30px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:var(--muted)}
 .iconbtn:active{background:var(--soft)}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
@@ -364,6 +367,17 @@ tbody tr:last-child td{border-bottom:0}
           '<div><label>M/U loss (m)</label><input data-f="mu" type="number" step="0.000001" value="' + (it.mu === null ? "" : it.mu) + '"></div>' +
           '<div><label>Notes</label><input data-f="note" value="' + esc(it.note) + '"></div>' +
           '</div>' +
+          (it.qty > 1 ? (
+            '<details class="jl"' + (it.lens && it.lens.length ? '' : '') + '>' +
+              '<summary>' + (it.lens && it.lens.length ? 'أطوال الجوينتات: ' + it.lens.length + ' طول مسجّل' : 'أطوال الجوينتات (اختياري)') + '</summary>' +
+              '<p class="hint">سطر لكل جوينت، أو أرقام مفصولة بفاصلة. سيبها فاضية والقسمة تبقى بالتساوي على عدد الجوينتات.</p>' +
+              '<textarea data-jl="1" rows="6" placeholder="9.63&#10;9.70&#10;9.61">' +
+                (it.lens && it.lens.length ? it.lens.join('\n') : '') +
+              '</textarea>' +
+              '<div class="row" style="margin-top:6px"><button class="btn sm" data-a="jlsave" type="button">طبّق الأطوال</button>' +
+              '<button class="btn ghost sm" data-a="jlclear" type="button">امسحها واقسم بالتساوي</button></div>' +
+            '</details>'
+          ) : '') +
           '<div class="acts">' +
           '<button class="iconbtn" data-a="up">↑</button><button class="iconbtn" data-a="down">↓</button>' +
           '<button class="iconbtn" data-a="dup">⧉</button><span style="flex:1"></span>' +
@@ -541,6 +555,23 @@ tbody tr:last-child td{border-bottom:0}
     else if(a === "down" && i < state.items.length-1){ var y = state.items[i]; state.items[i] = state.items[i+1]; state.items[i+1] = y; }
     else if(a === "dup"){ var c = JSON.parse(JSON.stringify(state.items[i])); c.id = uid(); state.items.splice(i+1, 0, c); }
     else if(a === "del"){ state.items.splice(i, 1); }
+    else if(a === "jlsave"){
+      var box = b.closest(".item").querySelector("[data-jl]");
+      var txt = (box && box.value) || "";
+      var arr = txt.split(/[\s,;]+/).map(function(t){ return num(t); }).filter(function(v){ return v !== null && v > 0; });
+      if(!arr.length){ toast("مفيش أطوال مفهومة"); return; }
+      state.items[i].lens = arr;
+      state.items[i].qty = arr.length;
+      state.items[i].len = arr.reduce(function(x, y){ return x + y; }, 0);
+      if(state.items[i].mu === null) state.items[i].mu = state.head.mu;
+      save(); render(); toast(arr.length + " جوينت بأطوالهم");
+      return;
+    }
+    else if(a === "jlclear"){
+      state.items[i].lens = null;
+      save(); render(); toast("رجعت للقسمة بالتساوي");
+      return;
+    }
     save(); render();
   });
   document.getElementById("addItem").addEventListener("click", function(){
