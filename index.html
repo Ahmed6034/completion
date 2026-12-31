@@ -575,7 +575,10 @@ tbody tr:last-child td{border-bottom:0}
     var gr   = document.getElementById("lib-grade").value.trim();
     var lenIn = document.getElementById("lib-len").value.trim();
     var key = Number(size).toFixed(3) + "|" + Number(wt).toFixed(2);
-    var dim = SIZES[key] || null;
+    /* only pipe takes its dimensions from the size table; a packer or a nipple is not the
+       tubing it hangs on, so those keep their own OD and ID */
+    var isPipe = (kind === "tubing" || kind === "pup" || kind === "casing" || kind === "liner");
+    var dim = isPipe ? (SIZES[key] || null) : null;
     var o = {ar:d.ar, size:size, wt:wt, thread:th, grade:gr, csg:"7.000", profile:"2.750", bore:"11.00"};
     var it = {id:uid(), assy:(kind === "hanger" ? "TBG HGR" : ""), desc:libDesc(kind, o), pn:"", sn:"", qty:1,
               od:(dim ? dim.od : d.od), idia:(dim ? dim.id : d.id),
