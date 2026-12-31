@@ -760,9 +760,12 @@ tbody tr:last-child td{border-bottom:0}
     var tb = findLabel(S, "Tubulars Data", 20);
     state.tubs = [];
     if(tb){
-      for(var r = tb.r + 1; r < tb.r + 12; r++){
+      var blanks = 0;
+      for(var r = tb.r + 1; r < tb.r + 16; r++){
         var desc = cellAt(S, r, 2);
-        if(!desc || /completion equipment/i.test(String(desc))) break;
+        if(desc && /completion equipment/i.test(String(desc))) break;
+        if(!desc){ if(++blanks > 2) break; continue; }
+        blanks = 0;
         state.tubs.push({id:uid(), desc:String(desc).trim(), drift:num(cellAt(S, r, 3)), size:String(cellAt(S, r, 5) || ""),
           weight:num(cellAt(S, r, 6)), grade:String(cellAt(S, r, 7) || ""), thread:String(cellAt(S, r, 8) || ""),
           idia:num(cellAt(S, r, 9)), interval:String(cellAt(S, r, 10) || "")});
@@ -798,7 +801,9 @@ tbody tr:last-child td{border-bottom:0}
     var hdr = null;
     for(var hr = 1; hr < 40; hr++){
       var c3 = cellAt(S, hr, 3), d4 = cellAt(S, hr, 4);
-      if(String(c3 || "").toUpperCase().indexOf("ASSY") >= 0 && String(d4 || "").toLowerCase().indexOf("description") >= 0){ hdr = hr; break; }
+      var hasAssy = String(c3 || "").toUpperCase().indexOf("ASSY") >= 0;
+      var hasDesc = String(d4 || "").toLowerCase().indexOf("description") >= 0;
+      if(hasDesc && (hasAssy || hr > 10)){ hdr = hr; break; }
     }
     if(hdr){
       for(var er = hdr + 1; er < hdr + 250; er++){
@@ -863,6 +868,11 @@ tbody tr:last-child td{border-bottom:0}
       });
     }
     got.items = state.items.length;
+    got.eqRows = eqRows.length;
+    got.jtRows = jtRows.length;
+    got.hdrRow = hdr;
+    got.tubLabel = tb ? tb.r : null;
+    window.__lastImport = got;
     save(); render();
     return got;
   }
